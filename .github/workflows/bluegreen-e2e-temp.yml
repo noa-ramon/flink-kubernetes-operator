@@ -1,0 +1,24 @@
+name: Blue/green e2e (TEMP, FLINK-41989)
+
+on:
+  push:
+    branches:
+      - FLINK-41989-e2e-temp
+
+jobs:
+  e2e_bluegreen:
+    name: Blue/green e2e
+    strategy:
+      fail-fast: false
+      matrix:
+        flink-version: [ "v1_20", "v2_2" ]
+        test:
+          - test_bluegreen_stateless.sh
+          - test_bluegreen_laststate.sh
+          - test_bluegreen_ingress_rotation.sh
+          - test_bluegreen_cutover_gate.sh
+    uses: ./.github/workflows/e2e.yaml
+    with:
+      java-version: "17"
+      flink-version: ${{ matrix.flink-version }}
+      test: ${{ matrix.test }}
